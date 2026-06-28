@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Inter — Taxation Planner</title>
+<style>
+:root {
+  /* Gray-Blue Light Theme */
+  --bg: #f8fafc; 
+  --card: #ffffff; 
+  --card-h: #f1f5f9; 
+  --border: #cbd5e1;
+  --text: #0f172a; 
+  --text2: #475569; 
+  --text3: #64748b;
+  --it: #ea580c; --it-dim: rgba(234, 88, 12, 0.1); --it-mid: #c2410c;
+  --gst: #059669; --gst-dim: rgba(5, 150, 105, 0.1); --gst-mid: #047857;
+  --green: #16a34a; --red: #dc2626; --yellow: #ca8a04; --purple: #9333ea; --blue: #2563eb;
+  --drawer-w: 400px; font-size: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ── HEADER ── */
+.hdr{background:#ffffff;border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;gap:20px;flex-shrink:0;}
+.hdr-logo{display:flex;align-items:center;gap:10px;}
+.hdr-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--it),var(--gst));display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;}
+.hdr-brand h1{font-size:15px;font-weight:700;color:var(--text);}
+.hdr-brand p{font-size:11px;color:var(--text3);margin-top:2px;}
+.hdr-stats{display:flex;gap:24px;margin-left:24px;}
+.hdr-stat{text-align:center;}
+.hdr-stat .v{font-size:18px;font-weight:800;line-height:1;}
+.hdr-stat .l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.hdr-stat.streak .v{color:var(--yellow);}
+.hdr-stat.it .v{color:var(--it);}
+.hdr-stat.gst .v{color:var(--gst);}
+.hdr-stat.all .v{color:var(--blue);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.hdr-date{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);background:var(--card-h);padding:6px 12px;border-radius:8px;border:1px solid var(--border);}
+.hdr-date input{background:transparent;border:none;color:var(--text);font-size:12px;font-weight:600;font-family:inherit;outline:none;}
+.hdr-days{font-size:13px;font-weight:800;color:var(--it);}
+.overall-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);}
+.prog-bar{width:120px;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--it),var(--gst));transition:width .4s;}
+
+/* ── TAB BAR ── */
+.tabbar{background:#ffffff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tab{padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:8px;}
+.tab:hover{color:var(--text);}
+.tab.it.active{color:var(--it);border-bottom-color:var(--it);}
+.tab.gst.active{color:var(--gst);border-bottom-color:var(--gst);}
+.tab.ov.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;}
+.tab.it .tab-badge{background:var(--it-dim);color:var(--it);}
+.tab.gst .tab-badge{background:var(--gst-dim);color:var(--gst);}
+.tab-search{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tab-search input{background:var(--card-h);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--text);font-family:inherit;outline:none;width:220px;transition:all .2s;}
+.tab-search input::placeholder{color:var(--text3);}
+.tab-search input:focus{background:var(--card);border-color:var(--it);box-shadow:0 0 0 3px var(--it-dim);}
+
+/* ── LAYOUT ── */
+.body-wrap{flex:1;overflow:hidden;position:relative;display:flex;}
+.scroll-zone{flex:1;overflow-y:auto;padding:24px;}
+.scroll-zone::-webkit-scrollbar{width:8px;}
+.scroll-zone::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* ── SECTION HEADER ── */
+.section-hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding:16px 24px;border-radius:12px;border:1px solid;}
+.section-hdr.it{background:var(--it-dim);border-color:rgba(234,88,12,0.2);}
+.section-hdr.gst{background:var(--gst-dim);border-color:rgba(5,150,105,0.2);}
+.sec-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+.sec-dot.it{background:var(--it);}
+.sec-dot.gst{background:var(--gst);}
+.sec-info{flex:1;}
+.sec-info h2{font-size:18px;font-weight:700;}
+.sec-info p{font-size:13px;color:var(--text2);margin-top:2px;}
+.sec-meta{display:flex;gap:12px;align-items:center;}
+.sec-marks{font-size:15px;font-weight:800;}
+.sec-marks.it{color:var(--it);}
+.sec-marks.gst{color:var(--gst);}
+.sec-pct{font-size:13px;font-weight:600;color:var(--text2);}
+
+/* ── CARD GRID ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px;}
+
+/* ── CHAPTER CARD ── */
+.ch-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.02);}
+.ch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:12px 12px 0 0;transition:height .2s;}
+.ch-card.it::before{background:linear-gradient(90deg,var(--it),#fb923c);}
+.ch-card.gst::before{background:linear-gradient(90deg,var(--gst),#34d399);}
+.ch-card:hover{background:var(--card-h);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06);}
+.ch-card.it:hover{border-color:rgba(234,88,12,0.4);}
+.ch-card.gst:hover{border-color:rgba(5,150,105,0.4);}
+.ch-card.active-card.it{border-color:var(--it);box-shadow:0 0 0 3px var(--it-dim);}
+.ch-card.active-card.gst{border-color:var(--gst);box-shadow:0 0 0 3px var(--gst-dim);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.card-num{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;}
+.card-num.it{color:var(--it);}
+.card-num.gst{color:var(--gst);}
+.card-ring{position:relative;width:48px;height:48px;flex-shrink:0;}
+.card-ring svg{transform:rotate(-90deg);}
+.cr-bg{fill:none;stroke:var(--card-h);stroke-width:4;}
+.cr-fg{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .6s;}
+.cr-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:var(--text);}
+.card-title{font-size:15px;font-weight:700;line-height:1.4;color:var(--text);margin-bottom:8px;}
+.card-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:16px;min-height:36px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.card-prog-bar{height:6px;background:var(--card-h);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+.card-prog-fill{height:100%;border-radius:3px;transition:width .4s;}
+.card-prog-fill.it{background:var(--it);}
+.card-prog-fill.gst{background:var(--gst);}
+.card-topics-count{font-size:12px;font-weight:600;color:var(--text3);}
+.card-marks-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;}
+.card-marks-badge.it{background:var(--it-dim);color:var(--it);}
+.card-marks-badge.gst{background:var(--gst-dim);color:var(--gst);}
+.diff-dots{display:flex;gap:4px;}
+.diff-dot{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.diff-dot.on.it{background:var(--it);}
+.diff-dot.on.gst{background:var(--gst);}
+
+/* ── DRAWER ── */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:var(--drawer-w);background:#ffffff;border-left:1px solid var(--border);box-shadow:-4px 0 24px rgba(0,0,0,0.05);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:100;display:flex;flex-direction:column;overflow:hidden;}
+.drawer.open{transform:translateX(0);}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.2);backdrop-filter:blur(2px);z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;}
+.drawer-backdrop.show{opacity:1;pointer-events:all;}
+.drawer-hdr{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;background:var(--bg);}
+.drawer-close{width:32px;height:32px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .15s;}
+.drawer-close:hover{background:var(--card-h);color:var(--text);}
+.drawer-title{flex:1;}
+.drawer-title h3{font-size:15px;font-weight:700;}
+.drawer-title p{font-size:12px;color:var(--text2);margin-top:2px;}
+.drawer-acts{display:flex;gap:8px;}
+.d-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid;font-family:inherit;transition:all .15s;}
+.d-btn.g{background:rgba(22,163,74,0.1);border-color:rgba(22,163,74,0.3);color:var(--green);}
+.d-btn.g:hover{background:rgba(22,163,74,0.2);}
+.d-btn.r{background:transparent;border-color:var(--border);color:var(--text3);}
+.d-btn.r:hover{background:rgba(220,38,38,0.1);border-color:rgba(220,38,38,0.3);color:var(--red);}
+.drawer-tabs{display:flex;padding:0 24px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;}
+.dtab{padding:12px 14px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit;transition:color .15s;}
+.dtab.active{color:var(--text);border-bottom-color:var(--text2);}
+.dtab.it.active{color:var(--it);border-bottom-color:var(--it);}
+.dtab.gst.active{color:var(--gst);border-bottom-color:var(--gst);}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 24px;}
+.drawer-body::-webkit-scrollbar{width:6px;}
+.drawer-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── TOPIC ITEMS ── */
+.topic-row{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;border-radius:10px;margin-bottom:6px;transition:background .1s;cursor:pointer;border:1px solid transparent;}
+.topic-row:hover{background:var(--card-h);border-color:var(--border);}
+.t-bubble{width:22px;height:22px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;cursor:pointer;transition:all .2s;}
+.t-bubble.unread{border-color:var(--border);background:#f1f5f9;color:var(--text3);}
+.t-bubble.reading{border-color:var(--blue);background:rgba(37,99,235,0.1);color:var(--blue);}
+.t-bubble.done{border-color:var(--green);background:var(--green);color:#fff;}
+.t-bubble.revision{border-color:var(--purple);background:rgba(147,51,234,0.1);color:var(--purple);}
+.t-content{flex:1;}
+.t-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.4;}
+.t-name.striked{text-decoration:line-through;color:var(--text3);}
+.t-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center;}
+.t-sec{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;font-weight:700;color:var(--blue);background:rgba(37,99,235,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(37,99,235,0.2);}
+.t-type{font-size:10px;font-weight:800;padding:2px 8px;border-radius:12px;text-transform:uppercase;letter-spacing:.4px;}
+.t-type.calc{background:rgba(234,88,12,0.1);color:var(--it);border:1px solid rgba(234,88,12,0.2);}
+.t-type.theory{background:rgba(37,99,235,0.1);color:var(--blue);border:1px solid rgba(37,99,235,0.2);}
+.t-type.rule{background:rgba(147,51,234,0.1);color:var(--purple);border:1px solid rgba(147,51,234,0.2);}
+.t-type.rate{background:rgba(220,38,38,0.1);color:var(--red);border:1px solid rgba(220,38,38,0.2);}
+.imp-i{font-size:12px;flex-shrink:0;}
+.t-st-sel{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;color:var(--text);font-family:inherit;cursor:pointer;outline:none;margin-left:auto;flex-shrink:0;}
+.t-st-sel:focus{border-color:var(--it);box-shadow:0 0 0 2px var(--it-dim);}
+
+/* ── PQ & Notes ── */
+.pq-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.pq-n{width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--text2);flex-shrink:0;}
+.pq-q{flex:1;font-size:13px;line-height:1.5;color:var(--text2);}
+.pq-btn{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid;font-family:inherit;white-space:nowrap;transition:all .2s;}
+.pq-btn.todo{background:var(--card);border-color:var(--border);color:var(--text3);}
+.pq-btn.done{background:rgba(22,163,74,0.1);border-color:rgba(22,163,74,0.3);color:var(--green);}
+
+.d-notes-ta{width:100%;min-height:200px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:13px;color:var(--text);font-family:inherit;resize:vertical;outline:none;line-height:1.7;}
+.d-notes-ta:focus{border-color:var(--it);background:var(--card);}
+.save-note-btn{margin-top:12px;padding:8px 20px;border-radius:8px;background:var(--it-dim);border:1px solid rgba(234,88,12,0.3);color:var(--it);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;}
+.save-note-btn.gst{background:var(--gst-dim);border-color:rgba(5,150,105,0.3);color:var(--gst);}
+.save-note-btn:hover{background:var(--it);color:#fff;}
+.save-note-btn.gst:hover{background:var(--gst);color:#fff;}
+
+/* ── OVERVIEW ── */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.ov-big-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.02);}
+.ov-big-card.it{border-color:rgba(234,88,12,0.3);}
+.ov-big-card.gst{border-color:rgba(5,150,105,0.3);}
+.ov-big-pct{font-size:48px;font-weight:800;line-height:1;}
+.ov-big-pct.it{color:var(--it);}
+.ov-big-pct.gst{color:var(--gst);}
+.ov-big-lbl{font-size:14px;font-weight:700;color:var(--text2);margin-top:8px;}
+.ov-big-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+.ov-time-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:24px;display:flex;justify-content:space-around;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.02);}
+.ov-time-stat .val{font-size:28px;font-weight:800;color:var(--text);}
+.ov-time-stat .lbl{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;}
+
+.ov-ch-list{display:flex;flex-direction:column;gap:10px;}
+.ov-ch-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .15s;}
+.ov-ch-row:hover{background:var(--card-h);border-color:#94a3b8;}
+.ov-ch-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.ov-ch-num{font-size:12px;font-weight:800;}
+.ov-ch-name{flex:1;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ov-ch-pct{font-size:13px;font-weight:800;}
+.ov-ch-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.ov-ch-fill{height:100%;border-radius:3px;transition:width .4s;}
+
+/* ── FLOATING TIMER ── */
+.fab{position:fixed;bottom:24px;right:24px;z-index:200;}
+.fab-btn{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--it),var(--gst));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 4px 20px rgba(15,23,42,0.2);transition:all .2s;}
+.fab-btn:hover{transform:scale(1.05);box-shadow:0 6px 24px rgba(15,23,42,0.3);}
+.fab-panel{position:absolute;bottom:70px;right:0;width:260px;background:#ffffff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,0.15);display:none;}
+.fab-panel.open{display:block;}
+.fab-modes{display:flex;gap:6px;margin-bottom:16px;}
+.fab-mode{flex:1;padding:6px;font-size:11px;font-weight:700;border:1px solid var(--border);border-radius:8px;background:var(--card-h);cursor:pointer;color:var(--text3);font-family:inherit;transition:all .15s;}
+.fab-mode.active{background:var(--text);color:#fff;border-color:var(--text);}
+.fab-time{text-align:center;padding:12px 0;}
+.fab-digits{font-size:42px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;font-family:"SFMono-Regular",Consolas,monospace;color:var(--text);}
+.fab-sub{font-size:11px;font-weight:600;color:var(--text3);margin-top:6px;}
+.fab-ctrls{display:flex;gap:8px;margin-top:12px;}
+.fab-ctrls button{flex:1;padding:10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid;transition:all .15s;}
+.fab-start{background:linear-gradient(135deg,var(--it),#fb923c);border-color:var(--it);color:#fff;}
+.fab-reset{background:var(--card-h);border-color:var(--border);color:var(--text2);}
+.fab-log{background:rgba(22,163,74,0.1);border-color:rgba(22,163,74,0.3);color:var(--green);}
+.fab-log-list{margin-top:16px;border-top:1px solid var(--border);padding-top:12px;max-height:120px;overflow-y:auto;}
+.fab-log-item{font-size:11px;font-weight:600;color:var(--text2);padding:4px 0;display:flex;gap:8px;align-items:center;}
+.fab-log-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(50px);background:#0f172a;border:1px solid #334155;color:#f8fafc;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:500;opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+.empty-view{text-align:center;padding:80px 24px;color:var(--text3);}
+.empty-view h3{font-size:18px;font-weight:700;color:var(--text2);margin-bottom:8px;}
+
+.lbl-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:500;color:var(--text2);}
+.lbl-sq{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+
+@media(max-width:900px){:root{--drawer-w:100vw;}.card-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.card-grid{grid-template-columns:1fr;}.hdr-stats{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">📊</div>
+    <div class="hdr-brand">
+      <h1>Taxation Planner</h1>
+      <p>CA Intermediate — Group I, Paper 3</p>
+    </div>
+  </div>
+  <div class="hdr-stats">
+    <div class="hdr-stat streak"><div class="v" id="hStreak">0🔥</div><div class="l">Streak</div></div>
+    <div class="hdr-stat it"><div class="v" id="hItPct">0%</div><div class="l">Income Tax</div></div>
+    <div class="hdr-stat gst"><div class="v" id="hGstPct">0%</div><div class="l">GST</div></div>
+    <div class="hdr-stat all"><div class="v" id="hAllDone">0/0</div><div class="l">Topics Done</div></div>
+  </div>
+  <div class="hdr-right">
+    <div class="overall-prog">
+      <span id="hAllPct" style="font-size:13px;font-weight:800;">0%</span>
+      <div class="prog-bar"><div class="prog-fill" id="hBar" style="width:0%"></div></div>
+      <span style="font-size:12px;font-weight:600;color:var(--text3)">Overall</span>
+    </div>
+    <div class="hdr-date">
+      <span>🗓</span>
+      <input type="date" id="examDate" onchange="saveExamDate()">
+      <span class="hdr-days" id="daysLeft"></span>
+    </div>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<div class="tabbar">
+  <button class="tab it active" id="tab-it" onclick="setTab('it')">
+    📘 Income Tax <span class="tab-badge">50M</span>
+  </button>
+  <button class="tab gst" id="tab-gst" onclick="setTab('gst')">
+    📗 GST <span class="tab-badge">50M</span>
+  </button>
+  <button class="tab ov" id="tab-ov" onclick="setTab('overview')">
+    📊 Overview & Time
+  </button>
+  <div class="tab-search">
+    <input type="text" placeholder="🔍 Search chapters…" oninput="filterCards(this.value)" id="searchBox">
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body-wrap">
+  <div class="scroll-zone" id="scrollZone"></div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-backdrop" id="backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-hdr">
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    <div class="drawer-title">
+      <h3 id="dTitle">Chapter</h3>
+      <p id="dSec" style="font-size:12px;font-weight:500;color:var(--text2)"></p>
+    </div>
+    <div class="drawer-acts">
+      <button class="d-btn g" id="dAllDone" onclick="markAllDone()">✓ All Done</button>
+      <button class="d-btn r" onclick="resetCh()">↺</button>
+    </div>
+  </div>
+  <div class="drawer-tabs" id="drawerTabs">
+    <button class="dtab active" onclick="setDTab('topics',this)">Topics</button>
+    <button class="dtab" onclick="setDTab('practice',this)">Practice Qs</button>
+    <button class="dtab" onclick="setDTab('notes',this)">Notes</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- FLOATING TIMER -->
+<div class="fab">
+  <button class="fab-btn" onclick="toggleFab()" title="Study Timer">⏱</button>
+  <div class="fab-panel" id="fabPanel">
+    <div class="fab-modes">
+      <button class="fab-mode active" onclick="setTmMode(25,this)">25m</button>
+      <button class="fab-mode" onclick="setTmMode(5,this)">5m</button>
+      <button class="fab-mode" onclick="setTmMode(45,this)">45m</button>
+      <button class="fab-mode" onclick="setTmMode(60,this)">60m</button>
+    </div>
+    <div class="fab-time">
+      <div class="fab-digits" id="fabTime">25:00</div>
+      <div class="fab-sub" id="fabSub">Ready to study</div>
+    </div>
+    <div class="fab-ctrls">
+      <button class="fab-reset" onclick="resetTm()">↺</button>
+      <button class="fab-start" id="fabBtn" onclick="toggleTm()">▶ Start</button>
+      <button class="fab-log" onclick="logTm(true)">✓</button>
+    </div>
+    <div class="fab-log-list" id="fabLog"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA (Updated Marks) ───────────────────────────────────────────────────
+const TAX = {
+  it: {
+    id:'it', label:'Income Tax', color:'var(--it)', cls:'it', marks:50,
+    desc:'Income Tax Act, 1961 — Computation of Total Income & Tax Liability',
+    chapters:[
+      { id:'it1', num:1, title:'Basic Concepts', sec:'§ 2, 3', marks:'4–6', diff:2,
+        desc:'Person, Assessee, Income, PY, AY, Agricultural Income',
+        topics:[
+          {id:'it1_1',name:'Person — 7 Categories (§2(31))',sec:'§2(31)',type:'theory',imp:'🔴'},
+          {id:'it1_2',name:'Assessee — Ordinary, Deemed, Representative (§2(7))',sec:'§2(7)',type:'theory',imp:'🔴'},
+          {id:'it1_3',name:'Income — Definition & Legal Characteristics (§2(24))',sec:'§2(24)',type:'theory',imp:'🔴'},
+          {id:'it1_4',name:'Previous Year — Rule & 5 Exceptions',sec:'§3',type:'rule',imp:'🔴'},
+          {id:'it1_5',name:'Assessment Year — Meaning (§2(9))',sec:'§2(9)',type:'theory',imp:'🟡'},
+          {id:'it1_6',name:'Agricultural Income — Definition & Partial Integration Method',sec:'§2(1A)',type:'calc',imp:'🔴'},
+          {id:'it1_7',name:'GTI vs Total Income — Difference',sec:'§80B',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['List the 7 categories of "person" under IT Act with examples.','Explain exceptions to the rule PY income = taxed in AY.','What is agricultural income? Explain partial integration with example.']},
+
+      { id:'it2', num:2, title:'Residence & Scope of Total Income', sec:'§ 5, 6', marks:'5–7', diff:3,
+        desc:'Residential status of Ind/HUF/Company; Scope under §5',
+        topics:[
+          {id:'it2_1',name:'Individual — Basic Conditions for Resident (§6(1))',sec:'§6(1)',type:'rule',imp:'🔴'},
+          {id:'it2_2',name:'Individual — Additional Conditions (RNOR vs Resident)',sec:'§6(6)',type:'rule',imp:'🔴'},
+          {id:'it2_3',name:'HUF, Firm, AOP — Residential Status (§6(2),(3),(4))',sec:'§6(2-4)',type:'rule',imp:'🟡'},
+          {id:'it2_4',name:'Company — Resident vs Non-Resident (§6(3))',sec:'§6(3)',type:'rule',imp:'🟡'},
+          {id:'it2_5',name:'Scope of Total Income — §5 (Resident vs RNOR vs NR)',sec:'§5',type:'theory',imp:'🔴'},
+          {id:'it2_6',name:'Income Received/Deemed Received in India — §7,8,9',sec:'§7,8,9',type:'rule',imp:'🔴'},
+        ],
+        practiceQs:['State basic & additional conditions to determine residential status of individual.','Distinguish between Resident, RNOR and Non-Resident. How does scope of income differ?','When is income "deemed to accrue or arise in India" under §9?']},
+
+      { id:'it3', num:3, title:'Salaries', sec:'§ 15–17', marks:'8–10', diff:3,
+        desc:'Basis of charge, perquisites, allowances, gratuity, PF, standard deduction',
+        topics:[
+          {id:'it3_1',name:'Basis of Charge — Sec 15 & Definition of Salary §17(1)',sec:'§15,17(1)',type:'theory',imp:'🔴'},
+          {id:'it3_2',name:'Allowances — Taxable & Exempt (HRA, LTA, Special Allowances)',sec:'§10(13A)',type:'calc',imp:'🔴'},
+          {id:'it3_3',name:'Perquisites §17(2) — Taxable vs Non-Taxable',sec:'§17(2)',type:'rule',imp:'🔴'},
+          {id:'it3_4',name:'Profits in Lieu of Salary §17(3)',sec:'§17(3)',type:'theory',imp:'🟡'},
+          {id:'it3_5',name:'Deductions from Salary — §16 (Standard, Entertainment, Prof Tax)',sec:'§16',type:'calc',imp:'🔴'},
+          {id:'it3_6',name:'Gratuity — Taxable Limit & Calculation',sec:'§10(10)',type:'calc',imp:'🔴'},
+          {id:'it3_7',name:'Leave Encashment — Exemption Rules',sec:'§10(10AA)',type:'calc',imp:'🟡'},
+          {id:'it3_8',name:'Provident Fund — Statutory/Recognised/Unrecognised/PPF',sec:'§10(11)',type:'rule',imp:'🔴'},
+          {id:'it3_9',name:'Voluntary Retirement Scheme (VRS) — Sec 10(10C)',sec:'§10(10C)',type:'calc',imp:'🟡'},
+        ],
+        practiceQs:['Calculate taxable HRA from given salary data.','Distinguish taxable vs non-taxable perquisites with examples.','Compute tax-free gratuity for a government vs private employee.','Calculate total salary income with all deductions under Sec 16.']},
+
+      { id:'it4', num:4, title:'Income from House Property', sec:'§ 22–27', marks:'6–8', diff:2,
+        desc:'GAV, NAV, SOP, let-out, deemed let-out, deductions under §24',
+        topics:[
+          {id:'it4_1',name:'Basis of Charge §22 — Deemed Owner Concept',sec:'§22,27',type:'theory',imp:'🔴'},
+          {id:'it4_2',name:'Annual Value — Self-Occupied Property (Nil) vs Let-Out',sec:'§23',type:'calc',imp:'🔴'},
+          {id:'it4_3',name:'Gross Annual Value — Step-by-step Computation',sec:'§23',type:'calc',imp:'🔴'},
+          {id:'it4_4',name:'Net Annual Value = GAV − Municipal Taxes',sec:'§23',type:'calc',imp:'🔴'},
+          {id:'it4_5',name:'Deductions §24(a) — Standard 30% of NAV',sec:'§24(a)',type:'calc',imp:'🔴'},
+          {id:'it4_6',name:'Deduction §24(b) — Interest on Loan (Pre & Post Construction)',sec:'§24(b)',type:'calc',imp:'🔴'},
+          {id:'it4_7',name:'Deemed Let-Out — Where More Than 2 SOPs',sec:'§23(4)',type:'rule',imp:'🟡'},
+          {id:'it4_8',name:'Loss from HP — Set-off (Max ₹2L) & Carry Forward §71B',sec:'§71B',type:'rule',imp:'🔴'},
+        ],
+        practiceQs:['Compute income from let-out house property with step-by-step calculation.','What is annual value for self-occupied property? Explain interest deduction limit.','A person owns 3 houses — which is deemed let-out? Compute taxable income.']},
+
+      { id:'it5', num:5, title:'PGBP — Profits & Gains from Business/Profession', sec:'§ 28–44D', marks:'10–12', diff:4,
+        desc:'Scope, deductions §30-37, depreciation, disallowances, deemed income, presumptive tax',
+        topics:[
+          {id:'it5_1',name:'Scope of PGBP — §28 Incomes Chargeable',sec:'§28',type:'theory',imp:'🔴'},
+          {id:'it5_2',name:'Deductions — §30 Rent, §31 Repairs, §33 Scientific Research',sec:'§30,31,33',type:'rule',imp:'🟡'},
+          {id:'it5_3',name:'Depreciation §32 — WDV Method, Rates, Additional Depreciation',sec:'§32',type:'calc',imp:'🔴'},
+          {id:'it5_4',name:'General Deduction §37(1) — Conditions & Disallowances',sec:'§37',type:'rule',imp:'🔴'},
+          {id:'it5_5',name:'Specific Disallowances — §40(a), §40A(2), §40A(3)',sec:'§40,40A',type:'rule',imp:'🔴'},
+          {id:'it5_6',name:'Deemed Income — §41 (Recovery of bad debt, sale of asset etc.)',sec:'§41',type:'rule',imp:'🟡'},
+          {id:'it5_7',name:'Maintenance of Books §44AA & Tax Audit §44AB',sec:'§44AA,44AB',type:'rule',imp:'🟡'},
+          {id:'it5_8',name:'Presumptive Taxation — §44AD, §44ADA, §44AE',sec:'§44AD,44ADA',type:'calc',imp:'🔴'},
+        ],
+        practiceQs:['Compute depreciation on block of assets — opening WDV, additions, disposals.','State conditions for deduction under §37(1). Give 3 examples of disallowed expenses.','Who can opt for §44AD? State turnover limit, deemed profit rate & conditions.','What is additional depreciation? When is it allowed? At what rate?']},
+
+      { id:'it6', num:6, title:'Capital Gains', sec:'§ 45–55A', marks:'8–10', diff:4,
+        desc:'Capital asset, STCG/LTCG, transfer, computation, indexation, exemptions §54 series',
+        topics:[
+          {id:'it6_1',name:'Capital Asset — §2(14) Definition & Exclusions',sec:'§2(14)',type:'theory',imp:'🔴'},
+          {id:'it6_2',name:'Short-term vs Long-term Capital Asset (Holding Period)',sec:'§2(42A)',type:'rule',imp:'🔴'},
+          {id:'it6_3',name:'Transfer — §2(47) Meaning, Deemed Transfer, Not a Transfer',sec:'§2(47)',type:'rule',imp:'🔴'},
+          {id:'it6_4',name:'Computation of Capital Gains — §48 (Full Value, CoA, CoI)',sec:'§48',type:'calc',imp:'🔴'},
+          {id:'it6_5',name:'Indexation — Cost Inflation Index (LTCG only)',sec:'§48',type:'calc',imp:'🔴'},
+          {id:'it6_6',name:'Exemptions — §54 (Residential), §54B (Agri), §54EC (Bonds)',sec:'§54,54B',type:'rule',imp:'🔴'},
+          {id:'it6_7',name:'Exemption §54F — Any LTCA sold, invest in residential property',sec:'§54F',type:'rule',imp:'🔴'},
+          {id:'it6_8',name:'Special Tax Rates — §111A (STCG 15%), §112 (LTCG 20%), §112A',sec:'§111A,112',type:'rate',imp:'🔴'},
+        ],
+        practiceQs:['Compute capital gains on sale of residential house with indexation.','State conditions for exemption under §54 and §54F. How do they differ?','What is the tax rate on STCG under §111A and LTCG under §112A?','What transfers are NOT regarded as "transfer" for capital gains purposes?']},
+
+      { id:'it7', num:7, title:'Income from Other Sources', sec:'§ 56–59', marks:'4–5', diff:2,
+        desc:'Residuary head — dividends, lottery, gifts §56(2)(x), deductions §57',
+        topics:[
+          {id:'it7_1',name:'Residuary Head — §56(1) General Income',sec:'§56(1)',type:'theory',imp:'🟡'},
+          {id:'it7_2',name:'Specific Incomes §56(2) — Dividends, Interest, Lottery Winnings',sec:'§56(2)',type:'theory',imp:'🔴'},
+          {id:'it7_3',name:'Gifts — §56(2)(x) Taxability of Cash/Property Gifts',sec:'§56(2)(x)',type:'rule',imp:'🔴'},
+          {id:'it7_4',name:'Deductions Allowed — §57 (Interest, Repairs, Depreciation)',sec:'§57',type:'rule',imp:'🟡'},
+          {id:'it7_5',name:'Amounts NOT Deductible §58; Deemed Income §59',sec:'§58,59',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['State the taxability of gifts under §56(2)(x). What are the thresholds?','Give 5 examples of income chargeable under "Income from Other Sources".','What deductions are available under §57 for securities interest?']},
+
+      { id:'it8', num:8, title:'Clubbing of Income', sec:'§ 60–65', marks:'3–4', diff:2,
+        desc:'Transfer without assets §60, revocable transfer §61, spouse, minor child §64',
+        topics:[
+          {id:'it8_1',name:'Transfer of Income Without Transfer of Asset — §60',sec:'§60',type:'rule',imp:'🔴'},
+          {id:'it8_2',name:'Revocable Transfer of Assets — §61',sec:'§61',type:'rule',imp:'🟡'},
+          {id:'it8_3',name:'Clubbing — Income of Spouse from Concern §64(1)(ii)',sec:'§64(1)(ii)',type:'rule',imp:'🔴'},
+          {id:'it8_4',name:'Clubbing — Income from Asset Transferred to Spouse §64(1)(iv)',sec:'§64(1)(iv)',type:'rule',imp:'🔴'},
+          {id:'it8_5',name:'Clubbing — Income of Minor Child §64(1A) & Exemption ₹1,500',sec:'§64(1A)',type:'rule',imp:'🔴'},
+          {id:'it8_6',name:'Conversion of Self-acquired to HUF Property §64(2)',sec:'§64(2)',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['When is income of spouse clubbed with that of the other spouse? Give 2 situations.','Minor child earns ₹80,000 from investment. How much is clubbed and with whom?','Distinguish §60 (Transfer of income) from §61 (Revocable Transfer).']},
+
+      { id:'it9', num:9, title:'Set-off & Carry Forward of Losses', sec:'§ 70–80', marks:'4–6', diff:3,
+        desc:'Inter-source, inter-head, carry forward rules; speculative, CG, HP losses',
+        topics:[
+          {id:'it9_1',name:'Inter-Source Set-off (Same Head) — §70',sec:'§70',type:'rule',imp:'🔴'},
+          {id:'it9_2',name:'Inter-Head Set-off — §71 (HP, PGBP, etc.)',sec:'§71',type:'rule',imp:'🔴'},
+          {id:'it9_3',name:'Carry Forward & Set-off of Business Loss — §72 (8 years)',sec:'§72',type:'rule',imp:'🔴'},
+          {id:'it9_4',name:'Speculative Business Loss — §73 (4 years, same business only)',sec:'§73',type:'rule',imp:'🔴'},
+          {id:'it9_5',name:'Capital Loss — §74 (STCL against STCG+LTCG; LTCL only vs LTCG)',sec:'§74',type:'rule',imp:'🔴'},
+          {id:'it9_6',name:'Loss from HP — §71B (8 years; max ₹2L set-off per year)',sec:'§71B',type:'rule',imp:'🔴'},
+          {id:'it9_7',name:'Important Restrictions — §79 (Change in shareholding) & Filing Rule',sec:'§79',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['State rules for inter-source and inter-head set-off. Give one exception each.','Can long-term capital loss be set off against short-term capital gain? Explain.','A business loss of ₹5L is to be carried forward. State all conditions (§72).']},
+
+      { id:'it10', num:10, title:'Deductions from GTI — Chapter VIA', sec:'§ 80C–80U', marks:'6–8', diff:2,
+        desc:'80C, 80D, 80E, 80G, 87A rebate, NPS, new vs old regime',
+        topics:[
+          {id:'it10_1',name:'§80C — LIC, PPF, ELSS, Tuition Fee, Home Loan Principal (₹1.5L limit)',sec:'§80C',type:'rate',imp:'🔴'},
+          {id:'it10_2',name:'§80CCC, §80CCD — Pension Fund & NPS Contribution',sec:'§80CCD',type:'rate',imp:'🔴'},
+          {id:'it10_3',name:'§80D — Health Insurance Premium (Self, Parents, Senior Citizens)',sec:'§80D',type:'rate',imp:'🔴'},
+          {id:'it10_4',name:'§80E — Interest on Education Loan (8 years, no amount limit)',sec:'§80E',type:'rule',imp:'🟡'},
+          {id:'it10_5',name:'§80G — Donations (100%/50%; with/without limit)',sec:'§80G',type:'rule',imp:'🟡'},
+          {id:'it10_6',name:'§80TTA/80TTB — Savings Interest Deduction (₹10K/₹50K)',sec:'§80TTA',type:'rate',imp:'🟡'},
+          {id:'it10_7',name:'§80U — Disabled Individual Deduction',sec:'§80U',type:'rate',imp:'🟡'},
+          {id:'it10_8',name:'Rebate §87A — ₹12,500/₹25,000 for income ≤ ₹5L/₹7L',sec:'§87A',type:'rate',imp:'🔴'},
+        ],
+        practiceQs:['State 10 items eligible for deduction under §80C.','State premium limits under §80D for self, family and senior citizen parents.','Compute tax payable after 87A rebate for given income level.','When is donation to PM Relief Fund fully deductible (100% or 50%)?']},
+
+      { id:'it11', num:11, title:'Computation of Total Income & Tax Liability', sec:'§ 110–115BAC', marks:'6–8', diff:3,
+        desc:'Tax slabs, surcharge, cess, rebate §87A, AMT, New vs Old tax regime',
+        topics:[
+          {id:'it11_1',name:'Tax Slabs — Old Regime (Individuals & HUF)',sec:'§115',type:'rate',imp:'🔴'},
+          {id:'it11_2',name:'New Tax Regime — §115BAC (Slabs, No Deductions)',sec:'§115BAC',type:'rate',imp:'🔴'},
+          {id:'it11_3',name:'Surcharge — Rates for Different Income Levels',sec:'§115',type:'rate',imp:'🔴'},
+          {id:'it11_4',name:'Health & Education Cess — 4%',sec:'§115',type:'rate',imp:'🔴'},
+          {id:'it11_5',name:'Rebate §87A — ₹25,000 under New Regime',sec:'§87A',type:'calc',imp:'🔴'},
+          {id:'it11_6',name:'Alternative Minimum Tax (AMT) — §115JC for non-companies',sec:'§115JC',type:'calc',imp:'🟡'},
+          {id:'it11_7',name:'Relief §89 — Salary/Family Pension Received in Arrears',sec:'§89',type:'calc',imp:'🟡'},
+          {id:'it11_8',name:'Complete Tax Computation — GTI → TI → Tax → Cess → Net Tax',sec:'§111–115',type:'calc',imp:'🔴'},
+        ],
+        practiceQs:['Compute total tax liability of individual (old & new regime) from given income.','What is surcharge? State rates applicable at various income levels.','Explain §115BAC — what deductions are NOT available under new regime?','How is relief under §89 calculated for arrears of salary?']},
+
+      { id:'it12', num:12, title:'Advance Tax, TDS & TCS', sec:'§ 192–206C', marks:'6–8', diff:3,
+        desc:'Advance tax instalments, key TDS sections, TCS provisions, 26AS',
+        topics:[
+          {id:'it12_1',name:'Advance Tax — Liability, Threshold & Instalment Due Dates',sec:'§207,208',type:'calc',imp:'🔴'},
+          {id:'it12_2',name:'Interest for Default in Advance Tax §234B & §234C',sec:'§234B,234C',type:'rate',imp:'🔴'},
+          {id:'it12_3',name:'TDS §192 — Salary (No threshold); §194A — Interest (₹40K/₹50K)',sec:'§192,194A',type:'rate',imp:'🔴'},
+          {id:'it12_4',name:'TDS §194C — Contractors; §194H — Commission; §194I — Rent',sec:'§194C,H,I',type:'rate',imp:'🔴'},
+          {id:'it12_5',name:'TDS §194J — Professional/Technical Fees; §194Q — Purchase of Goods',sec:'§194J,194Q',type:'rate',imp:'🔴'},
+          {id:'it12_6',name:'TCS §206C — Motor Vehicle, Foreign Remittance, E-commerce',sec:'§206C',type:'rate',imp:'🟡'},
+          {id:'it12_7',name:'Form 26AS / Annual Information Statement (AIS)',sec:'§285BB',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['State due dates and instalment percentages for advance tax payment.','What is the TDS rate and threshold for rent under §194I?','State 5 important TDS sections with rates and threshold limits.','What interest is charged under §234C for shortfall in advance tax instalment?']},
+
+      { id:'it13', num:13, title:'Return of Income & Self-Assessment', sec:'§ 139–144', marks:'3–4', diff:2,
+        desc:'Who must file, due dates, belated/revised/updated return, self-assessment tax',
+        topics:[
+          {id:'it13_1',name:'Obligation to File Return — §139(1) (Mandatory cases)',sec:'§139(1)',type:'rule',imp:'🔴'},
+          {id:'it13_2',name:'Belated Return §139(4) & Revised Return §139(5)',sec:'§139(4,5)',type:'rule',imp:'🔴'},
+          {id:'it13_3',name:'Updated Return §139(8A) — Within 2 years, Additional Tax 25%/50%',sec:'§139(8A)',type:'rule',imp:'🔴'},
+          {id:'it13_4',name:'Defective Return §139(9)',sec:'§139(9)',type:'rule',imp:'🟡'},
+          {id:'it13_5',name:'Self-Assessment Tax §140A — Before filing return',sec:'§140A',type:'calc',imp:'🔴'},
+          {id:'it13_6',name:'Processing of Return §143(1) — Intimation',sec:'§143(1)',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['Who is mandatorily required to file return even if income < basic exemption?','Difference between belated return, revised return and updated return.','What is §139(8A) updated return? When can it be filed?']},
+    ]
+  },
+
+  gst: {
+    id:'gst', label:'GST', color:'var(--gst)', cls:'gst', marks:50,
+    desc:'Goods and Services Tax — CGST Act 2017 & IGST Act 2017',
+    chapters:[
+      { id:'gst1', num:1, title:'GST in India — Basic Concepts', sec:'CGST Act §1', marks:'3–4', diff:1,
+        desc:'Constitutional basis, GST Council, GSTN, dual GST structure',
+        topics:[
+          {id:'g1_1',name:'Constitutional Background — 101st Constitutional Amendment',sec:'Art 246A',type:'theory',imp:'🔴'},
+          {id:'g1_2',name:'Dual GST Structure — CGST, SGST, IGST, UTGST',sec:'§9 CGST',type:'theory',imp:'🔴'},
+          {id:'g1_3',name:'GST Council — Composition, Decisions, Voting',sec:'Art 279A',type:'theory',imp:'🟡'},
+          {id:'g1_4',name:'GSTN — Meaning, Functions, Technology Backbone',sec:'',type:'theory',imp:'🟡'},
+          {id:'g1_5',name:'Taxable Territory & Meaning of State, India',sec:'§2 IGST',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['Explain the constitutional basis of GST in India (101st Amendment).','State composition and role of GST Council.','Distinguish between CGST, SGST, IGST and UTGST.']},
+
+      { id:'gst2', num:2, title:'Supply under GST', sec:'§ 7 CGST + Schedules', marks:'5–7', diff:3,
+        desc:'Meaning, scope, composite vs mixed supply, Schedules I, II, III',
+        topics:[
+          {id:'g2_1',name:'Definition & Scope of Supply — §7(1)',sec:'§7(1)',type:'theory',imp:'🔴'},
+          {id:'g2_2',name:'Schedule I — Deemed Supply Without Consideration',sec:'Sch I',type:'rule',imp:'🔴'},
+          {id:'g2_3',name:'Schedule II — Activities Treated as Supply of Goods or Services',sec:'Sch II',type:'rule',imp:'🔴'},
+          {id:'g2_4',name:'Schedule III — Activities Neither Supply of Goods Nor Services',sec:'Sch III',type:'rule',imp:'🔴'},
+          {id:'g2_5',name:'Composite Supply — Definition, Principal Supply & Tax Rate',sec:'§8',type:'calc',imp:'🔴'},
+          {id:'g2_6',name:'Mixed Supply — Definition, Highest Rate Applies',sec:'§8',type:'calc',imp:'🔴'},
+          {id:'g2_7',name:'Composite vs Mixed Supply — Comparison & Examples',sec:'§8',type:'theory',imp:'🔴'},
+        ],
+        practiceQs:['Define composite supply. How is it taxed? Give 2 examples.','Distinguish composite supply from mixed supply with examples.','What activities are "deemed supply" without consideration under Schedule I?','List any 5 items in Schedule III that are not supply for GST purposes.']},
+
+      { id:'gst3', num:3, title:'Charge of GST', sec:'§ 9, 10 CGST', marks:'4–6', diff:3,
+        desc:'Levy on intra-state, IGST, RCM §9(3)/9(4), Composition Levy §10',
+        topics:[
+          {id:'g3_1',name:'Levy & Collection — §9 CGST (Intra-state) & §5 IGST (Inter-state)',sec:'§9,§5',type:'rule',imp:'🔴'},
+          {id:'g3_2',name:'Reverse Charge Mechanism (RCM) — §9(3) Notified Goods/Services',sec:'§9(3)',type:'rule',imp:'🔴'},
+          {id:'g3_3',name:'RCM — §9(4) Unregistered Supplier to Registered Recipient',sec:'§9(4)',type:'rule',imp:'🔴'},
+          {id:'g3_4',name:'Composition Levy — §10 Eligibility, Turnover Limit, Rates',sec:'§10',type:'rate',imp:'🔴'},
+          {id:'g3_5',name:'Composition — Conditions, Restrictions & Opt-Out',sec:'§10',type:'rule',imp:'🔴'},
+          {id:'g3_6',name:'Persons Not Eligible for Composition Scheme',sec:'§10(2)',type:'rule',imp:'🔴'},
+        ],
+        practiceQs:['Explain RCM under §9(3). Give 5 examples of notified services.','Who can opt for Composition Scheme? State turnover limits and tax rates.','List 6 persons who CANNOT opt for Composition Scheme.','Distinguish between forward charge and reverse charge mechanism.']},
+
+      { id:'gst4', num:4, title:'Exemptions from GST', sec:'Notif 12/2017', marks:'3–4', diff:2,
+        desc:'Exempt, nil-rated, zero-rated supply; healthcare, education, agriculture',
+        topics:[
+          {id:'g4_1',name:'Exempt vs Nil-rated vs Zero-rated Supply — Distinction',sec:'§16(1)',type:'theory',imp:'🔴'},
+          {id:'g4_2',name:'Exempted Services — Healthcare, Education (Notification 12/2017)',sec:'Notif 12',type:'rule',imp:'🔴'},
+          {id:'g4_3',name:'Exempted Goods — Agriculture, Unprocessed Food (Notif 2/2017)',sec:'Notif 2',type:'rule',imp:'🟡'},
+          {id:'g4_4',name:'Absolute vs Conditional Exemptions',sec:'§11',type:'theory',imp:'🟡'},
+          {id:'g4_5',name:'Zero-Rated Supply — Exports & SEZ Supplies §16 IGST',sec:'§16 IGST',type:'rule',imp:'🔴'},
+        ],
+        practiceQs:['Distinguish between exempt supply, nil-rated supply and zero-rated supply.','State GST exemption for healthcare and educational institutions.','What is zero-rated supply? How is ITC treated for zero-rated supplies?']},
+
+      { id:'gst5', num:5, title:'Place of Supply', sec:'§ 10–13 IGST', marks:'5–6', diff:4,
+        desc:'POS of goods (domestic/import), POS of services (general rule + specific)',
+        topics:[
+          {id:'g5_1',name:'POS of Goods — Domestic Transactions §10 IGST',sec:'§10 IGST',type:'rule',imp:'🔴'},
+          {id:'g5_2',name:'POS of Goods — Import & Export §11 IGST',sec:'§11 IGST',type:'rule',imp:'🟡'},
+          {id:'g5_3',name:'POS of Services — General Rule §12 (B2B) & §13 (Cross-border)',sec:'§12,13',type:'rule',imp:'🔴'},
+          {id:'g5_4',name:'POS of Specific Services — Immovable Property, Restaurant, Events',sec:'§12(3)',type:'rule',imp:'🔴'},
+          {id:'g5_5',name:'POS of Banking, Insurance, Telecom Services',sec:'§12(12)',type:'rule',imp:'🔴'},
+          {id:'g5_6',name:'CGST+SGST vs IGST — How POS Determines the Tax',sec:'§7,8 IGST',type:'theory',imp:'🔴'},
+        ],
+        practiceQs:['State the general rule for place of supply of services under §12 IGST.','What is POS of service relating to immovable property?','How is place of supply determined for restaurant services and event-based services?','A supplier in Delhi supplies goods to a registered buyer in Mumbai. Which tax?']},
+
+      { id:'gst6', num:6, title:'Time of Supply', sec:'§ 12, 13 CGST', marks:'3–4', diff:2,
+        desc:'TOS of goods §12, services §13, RCM, change in rate of tax §14',
+        topics:[
+          {id:'g6_1',name:'Time of Supply of Goods — §12 (Invoice, payment, delivery)',sec:'§12 CGST',type:'rule',imp:'🔴'},
+          {id:'g6_2',name:'Time of Supply of Services — §13 (Invoice, payment rule)',sec:'§13 CGST',type:'rule',imp:'🔴'},
+          {id:'g6_3',name:'TOS under RCM — §12(3) Goods, §13(3) Services',sec:'§12(3)',type:'rule',imp:'🔴'},
+          {id:'g6_4',name:'Change in Rate of Tax — §14 (Three scenarios)',sec:'§14',type:'rule',imp:'🔴'},
+        ],
+        practiceQs:['State the time of supply of goods under §12 CGST Act.','What is TOS of services under §13? State the rule with example.','Under §14, how is TOS determined when rate of tax changes?']},
+
+      { id:'gst7', num:7, title:'Value of Supply', sec:'§ 15 CGST + Rules', marks:'4–5', diff:3,
+        desc:'Transaction value §15(1), inclusions §15(2), exclusions §15(3), valuation rules',
+        topics:[
+          {id:'g7_1',name:'Transaction Value as Value of Supply — §15(1) Conditions',sec:'§15(1)',type:'rule',imp:'🔴'},
+          {id:'g7_2',name:'Inclusions in Value — §15(2) (Taxes, packing, subsidies)',sec:'§15(2)',type:'rule',imp:'🔴'},
+          {id:'g7_3',name:'Exclusions from Value — §15(3) (Discounts)',sec:'§15(3)',type:'rule',imp:'🔴'},
+          {id:'g7_4',name:'GST Valuation Rules — Related Parties, Non-Monetary Consideration',sec:'Rule 28',type:'rule',imp:'🟡'},
+          {id:'g7_5',name:'Pure Agent Concept — Reimbursement not included in value',sec:'Rule 33',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['What is transaction value under §15? When is it NOT used?','What amounts are included in and excluded from value of supply under §15?','A supplier gives discount — when is it excluded from taxable value?']},
+
+      { id:'gst8', num:8, title:'Input Tax Credit (ITC)', sec:'§ 16–18 CGST', marks:'6–8', diff:4,
+        desc:'Eligibility §16, blocked credits §17(5), apportionment, reversal, special cases §18',
+        topics:[
+          {id:'g8_1',name:'Eligibility for ITC — §16 Conditions (4 conditions)',sec:'§16',type:'rule',imp:'🔴'},
+          {id:'g8_2',name:'Blocked Credits — §17(5) List of 12 items',sec:'§17(5)',type:'rule',imp:'🔴'},
+          {id:'g8_3',name:'Apportionment of ITC — §17(1)(2) Exempt + Taxable Supplies',sec:'§17(1)',type:'calc',imp:'🔴'},
+          {id:'g8_4',name:'ITC on Capital Goods — §16, Proportionate reversal',sec:'§16',type:'calc',imp:'🟡'},
+          {id:'g8_5',name:'Reversal of ITC — Rule 42 (inputs/services) & Rule 43 (CG)',sec:'Rule 42,43',type:'calc',imp:'🔴'},
+          {id:'g8_6',name:'ITC in Special Cases §18 — New Registration, Voluntary Reg, etc.',sec:'§18',type:'rule',imp:'🟡'},
+          {id:'g8_7',name:'ITC Reconciliation — GSTR-2B matching',sec:'',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['State 4 conditions for availing ITC under §16 CGST.','List any 8 items where ITC is blocked under §17(5).','How is ITC apportioned between taxable and exempt supplies (Rule 42)?','What ITC is available when a person takes voluntary registration?']},
+
+      { id:'gst9', num:9, title:'Registration', sec:'§ 22–30 CGST', marks:'4–5', diff:2,
+        desc:'Threshold, liability, compulsory registration, casual/NRTP, amendment, cancellation',
+        topics:[
+          {id:'g9_1',name:'Persons Liable for Registration — §22 (Threshold limits)',sec:'§22',type:'rule',imp:'🔴'},
+          {id:'g9_2',name:'Threshold Limit — ₹40L/₹20L/₹10L (State-wise)',sec:'§22',type:'rate',imp:'🔴'},
+          {id:'g9_3',name:'Compulsory Registration — §24 (11 categories, no threshold)',sec:'§24',type:'rule',imp:'🔴'},
+          {id:'g9_4',name:'Casual Taxable Person — §27 (Advance deposit, 90-day reg)',sec:'§27',type:'rule',imp:'🟡'},
+          {id:'g9_5',name:'Non-Resident Taxable Person (NRTP) — §27',sec:'§27',type:'rule',imp:'🟡'},
+          {id:'g9_6',name:'Amendment & Cancellation of Registration — §28,29',sec:'§28,29',type:'rule',imp:'🟡'},
+          {id:'g9_7',name:'Revocation of Cancellation — §30',sec:'§30',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['State 6 persons who must register compulsorily under §24 regardless of turnover.','What is a Casual Taxable Person? How is registration different for CTP?','State threshold limits for GST registration in special category states.','When can registration be cancelled? Who can initiate cancellation?']},
+
+      { id:'gst10', num:10, title:'Tax Invoice, Credit & Debit Notes', sec:'§ 31, 34 CGST', marks:'3–4', diff:2,
+        desc:'Tax invoice contents §31, bill of supply, vouchers, credit note §34, debit note §34',
+        topics:[
+          {id:'g10_1',name:'Tax Invoice — §31 Contents, Time Limit to Issue',sec:'§31',type:'rule',imp:'🔴'},
+          {id:'g10_2',name:'Bill of Supply — When Issued (Exempt/Composition)',sec:'§31(3)',type:'rule',imp:'🟡'},
+          {id:'g10_3',name:'Receipt Voucher, Refund Voucher, Payment Voucher',sec:'Rule 50',type:'theory',imp:'🟡'},
+          {id:'g10_4',name:'Credit Note — §34 When & How Issued (Return/Deficiency)',sec:'§34',type:'rule',imp:'🔴'},
+          {id:'g10_5',name:'Debit Note — §34 When Issued (Short billing)',sec:'§34',type:'rule',imp:'🔴'},
+          {id:'g10_6',name:'E-Invoicing — Applicability Threshold & Process',sec:'Rule 48',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['What must a valid tax invoice contain under GST? State mandatory fields.','When should a credit note be issued? What is the time limit?','Distinguish between credit note and debit note under GST.']},
+
+      { id:'gst11', num:11, title:'Accounts, Records & E-Way Bill', sec:'§ 35 CGST + Rules', marks:'3–4', diff:2,
+        desc:'Records §35, 5-year retention, e-way bill rules, threshold, validity, exceptions',
+        topics:[
+          {id:'g11_1',name:'Accounts & Records — §35 CGST (What must be maintained)',sec:'§35',type:'rule',imp:'🟡'},
+          {id:'g11_2',name:'Period of Retention — 72 months (5 years + 1)',sec:'§36',type:'rule',imp:'🟡'},
+          {id:'g11_3',name:'E-Way Bill — Applicability (Value > ₹50,000)',sec:'Rule 138',type:'rule',imp:'🔴'},
+          {id:'g11_4',name:'Who Generates EWB — Consignor, Consignee, Transporter',sec:'Rule 138',type:'rule',imp:'🔴'},
+          {id:'g11_5',name:'Validity Period of E-Way Bill (Distance-based)',sec:'Rule 138(10)',type:'rate',imp:'🔴'},
+          {id:'g11_6',name:'Exceptions to E-Way Bill Requirement',sec:'Rule 138',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['Who is required to generate an e-way bill? State the threshold value.','State the validity of e-way bill based on distance.','List 5 situations where e-way bill is NOT required.']},
+
+      { id:'gst12', num:12, title:'Payment of GST', sec:'§ 49 CGST', marks:'2–3', diff:2,
+        desc:'Electronic ledgers, ITC utilisation order, interest §50, PMT-06',
+        topics:[
+          {id:'g12_1',name:'Electronic Cash Ledger & Credit Ledger — §49',sec:'§49',type:'theory',imp:'🔴'},
+          {id:'g12_2',name:'Order of ITC Utilisation — IGST First Rule',sec:'§49',type:'rule',imp:'🔴'},
+          {id:'g12_3',name:'Interest on Late Payment — §50 (18% / 24% for fraud)',sec:'§50',type:'rate',imp:'🔴'},
+          {id:'g12_4',name:'PMT-06 — Challan for GST Payment (CPIN, GSTIN)',sec:'Rule 87',type:'theory',imp:'🟡'},
+        ],
+        practiceQs:['Explain the order of ITC utilisation under §49 CGST.','What is the rate of interest for late payment of GST under §50?']},
+
+      { id:'gst13', num:13, title:'TDS & TCS under GST', sec:'§ 51, 52 CGST', marks:'2–3', diff:2,
+        desc:'TDS §51 — government deductors; TCS §52 — e-commerce operators',
+        topics:[
+          {id:'g13_1',name:'TDS under GST §51 — Who Deducts, Rate (2%), Threshold (₹2.5L)',sec:'§51',type:'rate',imp:'🔴'},
+          {id:'g13_2',name:'TDS §51 — Deductors (Govt, PSUs, Local Authority)',sec:'§51',type:'rule',imp:'🔴'},
+          {id:'g13_3',name:'TCS §52 — E-Commerce Operators, Rate (1% = 0.5+0.5)',sec:'§52',type:'rate',imp:'🔴'},
+          {id:'g13_4',name:'TCS §52 — Net Value of Taxable Supplies; GSTR-8 Return',sec:'§52',type:'rule',imp:'🟡'},
+        ],
+        practiceQs:['Who is required to deduct TDS under GST? State rate and threshold.','What is TCS under GST? Who collects it and at what rate?','Distinguish between TDS under Income Tax and TDS under GST.']},
+
+      { id:'gst14', num:14, title:'Returns under GST', sec:'§ 37–48 CGST', marks:'3–4', diff:2,
+        desc:'GSTR-1, GSTR-3B, GSTR-4, GSTR-9, GSTR-9C, late fees',
+        topics:[
+          {id:'g14_1',name:'GSTR-1 — Outward Supplies (Monthly 11th / Quarterly 13th)',sec:'§37',type:'rule',imp:'🔴'},
+          {id:'g14_2',name:'GSTR-3B — Summary Return (Monthly 20th) & Payment',sec:'§39',type:'rule',imp:'🔴'},
+          {id:'g14_3',name:'GSTR-4 — Composition Dealers (Annual Return)',sec:'§39(2)',type:'rule',imp:'🟡'},
+          {id:'g14_4',name:'GSTR-9 — Annual Return (31st Dec) — Regular Taxpayer',sec:'§44',type:'rule',imp:'🔴'},
+          {id:'g14_5',name:'GSTR-9C — Reconciliation Statement (Turnover > ₹5Cr)',sec:'§44',type:'rule',imp:'🟡'},
+          {id:'g14_6',name:'Late Fee & Interest on Delayed Returns',sec:'§47,50',type:'rate',imp:'🟡'},
+        ],
+        practiceQs:['State return forms applicable to a regular GST taxpayer — due dates.','What is GSTR-9? Who must file it? What is the due date?','Distinguish between GSTR-1 and GSTR-3B.','Who files GSTR-9C? State the turnover threshold.']},
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const DEF={st:{},stars:{},notes:{},pq:{},log:[],mins:0, dailyMins:{}, totalMins:0, streak:0, lastTaskDate:'', examDate:''};
+let S={};
+function ldS(){
+  try{const r=localStorage.getItem('ca_tax_v2');S=r?{...DEF,...JSON.parse(r)}:{...DEF};}
+  catch(e){S={...DEF};}
+  if(!S.dailyMins) S.dailyMins={};
+  if(S.examDate) document.getElementById('examDate').value = S.examDate;
+}
+function svS(){try{localStorage.setItem('ca_tax_v2',JSON.stringify(S));}catch(e){}}
+
+// ─── STREAK & TIME LOGIC ──────────────────────────────────────────────────────
+function checkStreakBroken() {
+  if (!S.lastTaskDate) return;
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (S.lastTaskDate !== today && S.lastTaskDate !== yesterday) {
+    S.streak = 0; // Streak breaks
+  }
+}
+
+function triggerTaskDone() {
+  const today = new Date().toISOString().split('T')[0];
+  if (!S.lastTaskDate) {
+    S.streak = 1;
+  } else if (S.lastTaskDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    if (S.lastTaskDate === yesterday) {
+      S.streak = (S.streak || 0) + 1;
+    } else {
+      S.streak = 1; // Resets to 1 if gap was larger
+    }
+  }
+  S.lastTaskDate = today;
+  svS();
+  updStats();
+}
+
+function getWeeklyMins() {
+  if(!S.dailyMins) return 0;
+  let sum = 0;
+  for(let i=0; i<7; i++) {
+    const d = new Date(Date.now() - i*86400000).toISOString().split('T')[0];
+    sum += S.dailyMins[d] || 0;
+  }
+  return sum;
+}
+
+// ─── TIMER ───────────────────────────────────────────────────────────────────
+let tmSec=25*60,tmOn=false,tmIv=null,fabOpen=false;
+function setTmMode(m,btn){tmSec=m*60;document.querySelectorAll('.fab-mode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(!tmOn)updFab();}
+function toggleFab(){fabOpen=!fabOpen;document.getElementById('fabPanel').classList.toggle('open',fabOpen);}
+function toggleTm(){
+  tmOn=!tmOn;const b=document.getElementById('fabBtn');
+  if(tmOn){b.textContent='⏸ Pause';tmIv=setInterval(()=>{tmSec--;if(tmSec<=0){clearInterval(tmIv);tmOn=false;tmSec=25*60;b.textContent='▶ Start';toast('⏰ Session done! Great work!');logTm();}updFab();},1000);}
+  else{clearInterval(tmIv);b.textContent='▶ Start';}
+}
+function resetTm(){clearInterval(tmIv);tmOn=false;tmSec=25*60;document.getElementById('fabBtn').textContent='▶ Start';updFab();}
+function logTm(manual=false){
+  const mins=Math.max(1,Math.round((25*60-tmSec)/60));
+  const today = new Date().toISOString().split('T')[0];
+  
+  S.dailyMins[today] = (S.dailyMins[today] || 0) + mins;
+  S.totalMins = (S.totalMins || 0) + mins;
+
+  S.log.unshift({t:`${mins}m logged`,ts:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  if(S.log.length>10)S.log.pop();
+  svS();
+  updFabLog();
+  if(currentTab === 'overview') render(); // Update overview stats if open
+  toast('✓ Time logged successfully!');
+  if(manual) resetTm();
+}
+function updFab(){const m=Math.floor(tmSec/60),s=tmSec%60;document.getElementById('fabTime').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
+function updFabLog(){const el=document.getElementById('fabLog');if(!S.log||!S.log.length){el.innerHTML='';return;}el.innerHTML=S.log.slice(0,5).map(l=>`<div class="fab-log-item"><div class="fab-log-dot"></div><span>${l.t}</span><span style="margin-left:auto;font-size:10px">${l.ts}</span></div>`).join('');}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function allOf(section){return TAX[section].chapters.flatMap(c=>c.topics);}
+function isDone(s){return s==='done'||s==='revision';}
+function chProg(ch){const d=ch.topics.filter(t=>isDone(S.st[t.id]||'')).length;return{d,total:ch.topics.length,pct:Math.round(d/ch.topics.length*100)};}
+function secProg(section){const all=allOf(section);const d=all.filter(t=>isDone(S.st[t.id]||'')).length;return Math.round(d/all.length*100);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function saveExamDate(){S.examDate=document.getElementById('examDate').value;svS();calcDays();}
+function calcDays(){
+  const d=S.examDate || document.getElementById('examDate').value;
+  const el=document.getElementById('daysLeft');
+  if(!d){el.textContent='';return;}
+  const diff=Math.ceil((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+  el.textContent=diff>0?`${diff}d left`:diff===0?'Today!':'Done';
+}
+function makeRing(pct,cls){
+  const r=20,c=24,circ=2*Math.PI*r,off=circ*(1-pct/100);
+  const col=pct===100?'#16a34a':pct>=50?(cls==='it'?'#ea580c':'#059669'):pct>0?'#ca8a04':'#cbd5e1';
+  return`<div class="card-ring"><svg width="48" height="48" viewBox="0 0 48 48"><circle class="cr-bg" cx="${c}" cy="${c}" r="${r}"/><circle class="cr-fg" cx="${c}" cy="${c}" r="${r}" stroke="${col}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><div class="cr-txt">${pct}%</div></div>`;
+}
+function diffDots(d,cls){let h='';for(let i=1;i<=5;i++)h+=`<div class="diff-dot ${i<=d?'on '+cls:''}"></div>`;return`<div class="diff-dots">${h}</div>`;}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updStats(){
+  checkStreakBroken();
+  const itP=secProg('it'),gstP=secProg('gst');
+  const allT=[...allOf('it'),...allOf('gst')];
+  const done=allT.filter(t=>isDone(S.st[t.id]||'')).length;
+  const pct=Math.round(done/allT.length*100);
+  document.getElementById('hItPct').textContent=itP+'%';
+  document.getElementById('hGstPct').textContent=gstP+'%';
+  document.getElementById('hAllDone').textContent=`${done}/${allT.length}`;
+  document.getElementById('hAllPct').textContent=pct+'%';
+  document.getElementById('hBar').style.width=pct+'%';
+  document.getElementById('hStreak').textContent=(S.streak||0)+'🔥';
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+let currentTab='it', searchQ='';
+function setTab(t){
+  currentTab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`tab-${t==='overview'?'ov':t}`).classList.add('active');
+  document.getElementById('searchBox').value='';searchQ='';
+  render();
+}
+function filterCards(q){searchQ=q.toLowerCase();render();}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(){
+  const zone=document.getElementById('scrollZone');
+  if(currentTab==='overview'){zone.innerHTML=renderOverview();return;}
+  const section=TAX[currentTab];
+  const cls=section.cls;
+  const pct=secProg(currentTab);
+  let html=`<div class="section-hdr ${cls}">
+    <div class="sec-dot ${cls}"></div>
+    <div class="sec-info"><h2>${section.label}</h2><p>${section.desc}</p></div>
+    <div class="sec-meta">
+      <span class="sec-marks ${cls}">${section.marks}M</span>
+      <span class="sec-pct">${pct}% complete</span>
+    </div>
+  </div><div class="card-grid">`;
+  const filtered=section.chapters.filter(c=>!searchQ||c.title.toLowerCase().includes(searchQ)||c.desc.toLowerCase().includes(searchQ));
+  if(!filtered.length){html+=`</div><div class="empty-view"><h3>No chapters match "${searchQ}"</h3><p>Try a different search term</p></div>`;zone.innerHTML=html;return;}
+  filtered.forEach(ch=>{
+    const{d,total,pct:p}=chProg(ch);
+    const isActive=activeChapter&&activeChapter.id===ch.id;
+    html+=`<div class="ch-card ${cls} ${isActive?'active-card':''}" onclick="openDrawer('${currentTab}','${ch.id}')">
+      <div class="card-top">
+        <span class="card-num ${cls}">Ch. ${ch.num}</span>
+        ${makeRing(p,cls)}
+      </div>
+      <div class="card-title">${ch.title}</div>
+      <div class="card-desc">${ch.desc}</div>
+      <div class="card-prog-bar"><div class="card-prog-fill ${cls}" style="width:${p}%"></div></div>
+      <div class="card-footer">
+        <span class="card-topics-count">${d}/${total} topics</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${diffDots(ch.diff,cls)}
+          <span class="card-marks-badge ${cls}">${ch.marks}M</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  zone.innerHTML=html;
+}
+
+function renderOverview(){
+  const itP=secProg('it'),gstP=secProg('gst');
+  const today = new Date().toISOString().split('T')[0];
+  const daily = (S.dailyMins && S.dailyMins[today]) || 0;
+  const weekly = getWeeklyMins();
+  
+  const totalH = ((S.totalMins || 0) / 60).toFixed(1);
+  const dailyH = (daily / 60).toFixed(1);
+  const weeklyH = (weekly / 60).toFixed(1);
+
+  let html=`<div class="ov-grid">
+    <div class="ov-big-card it"><div class="ov-big-pct it">${itP}%</div><div class="ov-big-lbl">Income Tax</div><div class="ov-big-sub">${TAX.it.chapters.length} Chapters · 50 Marks</div></div>
+    <div class="ov-big-card gst"><div class="ov-big-pct gst">${gstP}%</div><div class="ov-big-lbl">GST</div><div class="ov-big-sub">${TAX.gst.chapters.length} Chapters · 50 Marks</div></div>
+  </div>
+  
+  <div class="ov-time-card">
+    <div class="ov-time-stat"><div class="val">${dailyH}h</div><div class="lbl">Today's Time</div></div>
+    <div class="ov-time-stat"><div class="val" style="color:var(--blue)">${weeklyH}h</div><div class="lbl">Last 7 Days</div></div>
+    <div class="ov-time-stat"><div class="val" style="color:var(--green)">${totalH}h</div><div class="lbl">Total Hours</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">`;
+  ['it','gst'].forEach(k=>{
+    const cls=k,sec=TAX[k];
+    html+=`<div><div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:12px;">${sec.label} Progress</div><div class="ov-ch-list">`;
+    sec.chapters.forEach(ch=>{
+      const{d,total,pct:p}=chProg(ch);
+      const col=p===100?'var(--green)':p>0?`var(--${cls})`:'var(--text3)';
+      html+=`<div class="ov-ch-row" onclick="setTab('${k}');setTimeout(()=>openDrawer('${k}','${ch.id}'),100)">
+        <div class="ov-ch-top">
+          <span class="ov-ch-num" style="color:var(--${cls})">Ch.${ch.num}</span>
+          <span class="ov-ch-name">${ch.title}</span>
+          <span class="ov-ch-pct" style="color:${col}">${p}%</span>
+        </div>
+        <div class="ov-ch-bar"><div class="ov-ch-fill" style="width:${p}%;background:${col}"></div></div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+// ─── DRAWER ──────────────────────────────────────────────────────────────────
+let activeChapter=null, activeSec=null, drawerTab='topics';
+const stCycle=['unread','reading','done','revision'];
+const stIcons={unread:'',reading:'…',done:'✓',revision:'↻'};
+const typeLabel={calc:'Calc',theory:'Theory',rule:'Rule',rate:'Rate'};
+
+function openDrawer(secId,chId){
+  activeSec=secId;
+  activeChapter=TAX[secId].chapters.find(c=>c.id===chId);
+  if(!activeChapter)return;
+  drawerTab='topics';
+  document.getElementById('dTitle').textContent=`Ch.${activeChapter.num}: ${activeChapter.title}`;
+  document.getElementById('dSec').textContent=`${activeChapter.sec} · ${activeChapter.marks} marks`;
+  document.querySelectorAll('.dtab').forEach(t=>{t.classList.remove('it','gst');t.classList.add(secId);});
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('backdrop').classList.add('show');
+  document.getElementById('fabSub').textContent=`Ch.${activeChapter.num}: ${activeChapter.title.slice(0,24)}…`;
+  setDTab('topics',document.querySelector('.dtab'));
+  render(); 
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('show');
+  activeChapter=null;activeSec=null;render();
+}
+function setDTab(t,btn){
+  drawerTab=t;
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('.dtab').forEach(b=>{if(b.textContent.toLowerCase().includes(t))b.classList.add('active');});
+  renderDrawerBody();
+}
+function renderDrawerBody(){
+  if(!activeChapter)return;
+  const el=document.getElementById('drawerBody');
+  if(drawerTab==='topics'){
+    el.innerHTML=activeChapter.topics.map(t=>{
+      const st=S.st[t.id]||'unread';
+      const striked=isDone(st)?' striked':'';
+      return`<div class="topic-row" onclick="cycleStatus('${t.id}')">
+        <div class="t-bubble ${st}" onclick="event.stopPropagation();cycleStatus('${t.id}')">${stIcons[st]||''}</div>
+        <div class="t-content">
+          <div class="t-name${striked}">${t.name}</div>
+          <div class="t-meta">
+            ${t.sec?`<span class="t-sec">${t.sec}</span>`:''}
+            ${t.type?`<span class="t-type ${t.type}">${typeLabel[t.type]||t.type}</span>`:''}
+            <span class="imp-i">${t.imp||'🟡'}</span>
+          </div>
+        </div>
+        <select class="t-st-sel" onclick="event.stopPropagation()" onchange="event.stopPropagation();setSt('${t.id}',this.value)">
+          <option value="unread" ${st==='unread'?'selected':''}>Not Read</option>
+          <option value="reading" ${st==='reading'?'selected':''}>Reading…</option>
+          <option value="done" ${st==='done'?'selected':''}>Done ✓</option>
+          <option value="revision" ${st==='revision'?'selected':''}>Revision ↻</option>
+        </select>
+      </div>`;
+    }).join('');
+  } else if(drawerTab==='practice'){
+    el.innerHTML=activeChapter.practiceQs.map((q,i)=>{
+      const key=`pq_${activeChapter.id}_${i}`;
+      const done=(S.pq||{})[key]==='done';
+      return`<div class="pq-item">
+        <div class="pq-n">${i+1}</div>
+        <div class="pq-q">${q}</div>
+        <button class="pq-btn ${done?'done':'todo'}" id="pqb_${key}" onclick="togglePQ('${activeChapter.id}',${i},this)">${done?'Done ✓':'Attempt'}</button>
+      </div>`;
+    }).join('')+`<div style="padding:12px;background:var(--card-h);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text2);">💡 Write full answers with section numbers. ICAI awards marks for correct citation.</div>`;
+  } else {
+    const saved=S.notes[activeChapter.id]||'';
+    el.innerHTML=`<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--text3);margin-bottom:10px;letter-spacing:0.5px">Notes — ${activeChapter.title}</div>
+      <textarea class="d-notes-ta" id="dNoteTA" placeholder="Write formulas, rates, examples, exceptions, mnemonics…">${saved}</textarea>
+      <button class="save-note-btn ${activeSec}" onclick="saveNote()">💾 Save Notes</button>
+      <div style="margin-top:16px;padding:12px;background:var(--card-h);border-radius:10px;border:1px solid var(--border);">
+        <div class="lbl-row"><div class="lbl-sq" style="background:var(--it)"></div>Calc = Numerical / Formula topic</div>
+        <div class="lbl-row"><div class="lbl-sq" style="background:var(--blue)"></div>Theory = Conceptual topic</div>
+        <div class="lbl-row"><div class="lbl-sq" style="background:var(--purple)"></div>Rule = Important legal provision</div>
+        <div class="lbl-row"><div class="lbl-sq" style="background:var(--red)"></div>Rate = Number/rate to memorise</div>
+      </div>`;
+  }
+}
+function cycleStatus(tid){
+  const cur=S.st[tid]||'unread';
+  const next = stCycle[(stCycle.indexOf(cur)+1)%stCycle.length];
+  S.st[tid] = next;
+  if(isDone(next)) triggerTaskDone(); // Update streak if marked done
+  svS();updStats();renderDrawerBody();
+  if(activeChapter){const{pct:p}=chProg(activeChapter);const card=document.querySelector(`[onclick="openDrawer('${activeSec}','${activeChapter.id}')"]`);if(card){const pb=card.querySelector('.card-prog-fill');if(pb)pb.style.width=p+'%';const cnt=card.querySelector('.card-topics-count');if(cnt){const{d,total}=chProg(activeChapter);cnt.textContent=`${d}/${total} topics`;}}}
+}
+function setSt(tid,val){
+  S.st[tid]=val;
+  if(isDone(val)) triggerTaskDone();
+  svS();updStats();renderDrawerBody();
+}
+function togglePQ(chId,idx,btn){if(!S.pq)S.pq={};const key=`pq_${chId}_${idx}`;const done=S.pq[key]==='done';S.pq[key]=done?'':'done';if(!done) triggerTaskDone(); btn.textContent=done?'Attempt':'Done ✓';btn.className=`pq-btn ${done?'todo':'done'}`;svS();updStats();}
+function saveNote(){const ta=document.getElementById('dNoteTA');if(ta&&activeChapter){S.notes[activeChapter.id]=ta.value;svS();toast('✓ Notes saved!');}}
+function markAllDone(){if(!activeChapter)return;activeChapter.topics.forEach(t=>S.st[t.id]='done');triggerTaskDone();svS();updStats();renderDrawerBody();render();toast(`✓ Ch.${activeChapter.num} marked done!`);}
+function resetCh(){if(!activeChapter)return;activeChapter.topics.forEach(t=>{delete S.st[t.id];});svS();updStats();renderDrawerBody();render();}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+ldS();calcDays();updStats();render();updFab();updFabLog();
+</script>
+</body>
+</html>
