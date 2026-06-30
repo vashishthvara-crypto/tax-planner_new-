@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Inter — Taxation Question Bank</title>
+<style>
+:root {
+  /* Gray-Blue Light Theme directly inherited from your main project */
+  --bg: #f8fafc; 
+  --card: #ffffff; 
+  --card-h: #f1f5f9; 
+  --border: #cbd5e1;
+  --text: #0f172a; 
+  --text2: #475569; 
+  --text3: #64748b;
+  --it: #ea580c; --it-dim: rgba(234, 88, 12, 0.1); --it-mid: #c2410c;
+  --gst: #059669; --gst-dim: rgba(5, 150, 105, 0.1); --gst-mid: #047857;
+  --green: #16a34a; --red: #dc2626; --yellow: #ca8a04; --purple: #9333ea; --blue: #2563eb;
+  font-size: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body {
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+.hdr{background:#ffffff;border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;gap:20px;flex-shrink:0;}
+.hdr-logo{display:flex;align-items:center;gap:10px;}
+.hdr-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--it),var(--gst));display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;}
+.hdr-brand h1{font-size:15px;font-weight:700;color:var(--text);}
+.hdr-brand p{font-size:11px;color:var(--text3);margin-top:2px;}
+.hdr-stats{display:flex;gap:24px;margin-left:24px;}
+.hdr-stat{text-align:center;}
+.hdr-stat .v{font-size:18px;font-weight:800;line-height:1;}
+.hdr-stat .l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.hdr-stat.all .v{color:var(--blue);}
+.hdr-stat.solved .v{color:var(--green);}
+.hdr-stat.pending .v{color:var(--it);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.overall-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);}
+.prog-bar{width:120px;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--it),var(--gst));transition:width .4s;}
+
+/* ── TAB BAR / FILTERS ── */
+.tabbar{background:#ffffff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tab{padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:8px;text-decoration:none;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab.it.active{color:var(--it);border-bottom-color:var(--it);}
+.tab.gst.active{color:var(--gst);border-bottom-color:var(--gst);}
+.tab-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background: var(--card-h); color: var(--text2);}
+.tab.it .tab-badge{background:var(--it-dim);color:var(--it);}
+.tab.gst .tab-badge{background:var(--gst-dim);color:var(--gst);}
+
+.tab-search{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tab-search input{background:var(--card-h);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--text);font-family:inherit;outline:none;width:240px;transition:all .2s;}
+.tab-search input::placeholder{color:var(--text3);}
+.tab-search input:focus{background:var(--card);border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.15);}
+
+/* Link component back to index.html */
+.planner-btn {
+  background: var(--card-h);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.planner-btn:hover {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+
+/* ── BODY LAYOUT ── */
+.body-wrap{flex:1;overflow:hidden;position:relative;display:flex;}
+.scroll-zone{flex:1;overflow-y:auto;padding:24px;}
+.scroll-zone::-webkit-scrollbar{width:8px;}
+.scroll-zone::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* ── QUESTION TABLE DESIGN ── */
+.table-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.q-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.q-table th {
+  background: var(--card-h);
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.q-table td {
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  transition: background 0.1s;
+}
+.q-table tr:last-child td {
+  border-bottom: none;
+}
+.q-table tr:hover td {
+  background: #f8fafc;
+}
+
+/* Row states */
+.q-row.done-row td {
+  background: rgba(248, 250, 252, 0.6);
+}
+.q-row.done-row .q-text {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+
+/* Checkbox Style */
+.cb-cell { width: 45px; text-align: center; }
+.custom-cb {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  display: inline-block;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  background: #fff;
+}
+.custom-cb.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.custom-cb.checked::after {
+  content: '✓';
+  color: #fff;
+  font-size: 11px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+}
+
+/* Badges styling */
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-block;
+  white-space: nowrap;
+}
+.badge.it { background: var(--it-dim); color: var(--it); }
+.badge.gst { background: var(--gst-dim); color: var(--gst); }
+.badge.source { background: #f1f5f9; color: var(--text2); border: 1px solid var(--border); }
+.badge.marks { background: rgba(37,99,235,0.08); color: var(--blue); }
+
+.q-ref {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+}
+
+/* Toast alert */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(50px);
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  z-index: 500;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(.175,.885,.32,1.275);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text3);
+}
+
+@media(max-width: 768px) {
+  .hdr-stats, .hide-md { display: none !important; }
+  .tab-search input { width: 150px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">📚</div>
+    <div class="hdr-brand">
+      <h1>Taxation Question Bank</h1>
+      <p>ICAI Module, PYQs, RTP & MTP Tracker</p>
+    </div>
+  </div>
+  
+  <div class="hdr-stats">
+    <div class="hdr-stat all"><div class="v" id="stat-total">0</div><div class="l">Total Qs</div></div>
+    <div class="hdr-stat solved"><div class="v" id="stat-solved">0</div><div class="l">Solved</div></div>
+    <div class="hdr-stat pending"><div class="v" id="stat-pending">0</div><div class="l">Remaining</div></div>
+  </div>
+
+  <div class="hdr-right">
+    <div class="overall-prog">
+      <span id="stat-pct" style="font-size:13px;font-weight:800;">0%</span>
+      <div class="prog-bar"><div class="prog-fill" id="bar-fill" style="width:0%"></div></div>
+    </div>
+    <a href="index.html" class="planner-btn">📋 Back to Planner</a>
+  </div>
+</header>
+
+<div class="tabbar">
+  <button class="tab active" id="tab-all" onclick="filterSubject('all')">📑 All Questions</button>
+  <button class="tab it" id="tab-it" onclick="filterSubject('it')">📙 Income Tax</button>
+  <button class="tab gst" id="tab-gst" onclick="filterSubject('gst')">🟩 GST</button>
+  
+  <div class="tab-search">
+    <input type="text" id="searchQ" placeholder="🔍 Search question, source or concept..." oninput="performFilter()">
+  </div>
+</div>
+
+<div class="body-wrap">
+  <div class="scroll-zone">
+    <div class="table-container">
+      <table class="q-table">
+        <thead>
+          <tr>
+            <th class="cb-cell">✔</th>
+            <th style="width: 100px;">Ref ID</th>
+            <th>Question Description / Key Deliverable</th>
+            <th>Chapter / Category</th>
+            <th class="hide-md" style="width: 140px;">Source</th>
+            <th style="width: 80px; text-align: center;">Marks</th>
+          </tr>
+        </thead>
+        <tbody id="qTableBody">
+          </tbody>
+      </table>
+      <div id="emptyView" class="empty-state" style="display:none;">
+        <h3>No questions match your current filters.</h3>
+        <p>Try resetting the search or picking a different subject tab.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+// ─── DATA DESCRIPTION ───
+const QUESTION_BANK = [
+  // --- INCOME TAX QUESTIONS ---
+  { id: 'Q-IT-01', subject: 'it', chapter: 'Basic Concepts', desc: 'Comprehensive problem on determination of Agricultural Income & tax liability using the Partial Integration method.', source: 'ICAI Mod / PYQ', marks: '6M' },
+  { id: 'Q-IT-02', subject: 'it', chapter: 'Residential Status', desc: 'Individual residential status tracking multiple arrivals/departures, test for Resident but Not Ordinarily Resident (RNOR) under §6(6).', source: 'RTP Nov 2025', marks: '5M' },
+  { id: 'Q-IT-03', subject: 'it', chapter: 'Salaries', desc: 'Computation of taxable HRA, Gratuity limits, and valuation of Rent-Free Accommodation perquisites for a private company employee.', source: 'MTP 2026', marks: '8M' },
+  { id: 'Q-IT-04', subject: 'it', chapter: 'House Property', desc: 'Treatment of unrealized rent recovered, pre-construction interest deduction ceiling, and self-occupied vs deemed let-out choices.', source: 'PYQ May 2024', marks: '6M' },
+  { id: 'Q-IT-05', subject: 'it', chapter: 'PGBP', desc: 'Net Profit adjustment sheet applying disallowed expenses under §40(a), depreciation on block of assets, and presumptive taxation §44AD.', source: 'ICAI Mod', marks: '10M' },
+  { id: 'Q-IT-06', subject: 'it', chapter: 'Capital Gains', desc: 'Computation of Long Term Capital Gain on sale of residential house property and claiming exemptions under Section 54 and 54EC.', source: 'RTP May 2025', marks: '7M' },
+  { id: 'Q-IT-07', subject: 'it', chapter: 'Other Sources & Clubbing', desc: 'Taxability of cash gifts received from non-relatives and clubbing of minor child\'s investment income with parents under §64(1A).', source: 'PYQ Nov 2024', marks: '5M' },
+  { id: 'Q-IT-08', subject: 'it', chapter: 'Total Income', desc: 'Full length question on calculation of Gross Total Income, Chapter VI-A deductions (80C, 80D, 80GBC) and net tax liability under alternative regimes.', source: 'MTP 2026', marks: '14M' },
+
+  // --- GST QUESTIONS ---
+  { id: 'Q-GST-01', subject: 'gst', chapter: 'Supply under GST', desc: 'Analyze transactions without consideration listed under Schedule I to evaluate whether they qualify as a valid supply.', source: 'ICAI Mod', marks: '4M' },
+  { id: 'Q-GST-02', subject: 'gst', chapter: 'Charge of GST', desc: 'Case study on Reverse Charge Mechanism (RCM) applicability on legal services received from an advocate and GTA freight items.', source: 'PYQ Nov 2025', marks: '5M' },
+  { id: 'Q-GST-03', subject: 'gst', chapter: 'Composition Scheme', desc: 'Eligibility threshold evaluation and calculation of effective tax for a composite manufacturer vs a restaurant service provider under Section 10.', source: 'RTP Nov 2025', marks: '6M' },
+  { id: 'Q-GST-04', subject: 'gst', chapter: 'Time & Value of Supply', desc: 'Determining Time of Supply for advance payments and calculating Value of Supply under §15 with inclusions/exclusions of subsidies.', source: 'MTP 2026', marks: '6M' },
+  { id: 'Q-GST-05', subject: 'gst', chapter: 'Input Tax Credit', desc: 'Comprehensive calculation of eligible Input Tax Credit (ITC) after separating blocked credits under Section 17(5) and dynamic rule conditions.', source: 'PYQ May 2025', marks: '8M' },
+  { id: 'Q-GST-06', subject: 'gst', chapter: 'Registration', desc: 'Determining the effective date of registration and aggregate turnover threshold parameters across distinct states (Special Category status).', source: 'ICAI Mod', marks: '5M' },
+  { id: 'Q-GST-07', subject: 'gst', chapter: 'Invoices & Returns', desc: 'Time limit specifications for issuing credit notes, debit notes, and e-invoicing turnover criteria mandates.', source: 'RTP May 2026', marks: '4M' }
+];
+
+// State Manager
+let savedSolvedStatus = JSON.parse(localStorage.getItem('ca_tax_qbank_solved')) || {};
+let activeSubject = 'all';
+
+function init() {
+  renderTable();
+  updateHeaderStats();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('qTableBody');
+  const searchText = document.getElementById('searchQ').value.toLowerCase().trim();
+  tbody.innerHTML = '';
+  
+  let matchesCount = 0;
+
+  QUESTION_BANK.forEach(q => {
+    // Subject filter validation
+    if (activeSubject !== 'all' && q.subject !== activeSubject) return;
+    
+    // Search filter validation
+    if (searchText) {
+      const matchText = (q.id + ' ' + q.desc + ' ' + q.chapter + ' ' + q.source).toLowerCase();
+      if (!matchText.includes(searchText)) return;
+    }
+
+    matchesCount++;
+    const isDone = !!savedSolvedStatus[q.id];
+    
+    const tr = document.createElement('tr');
+    tr.className = `q-row ${isDone ? 'done-row' : ''}`;
+    tr.id = `row-${q.id}`;
+    
+    tr.innerHTML = `
+      <td class="cb-cell">
+        <div class="custom-cb ${isDone ? 'checked' : ''}" onclick="toggleStatus('${q.id}', event)"></div>
+      </td>
+      <td><span class="q-ref">${q.id}</span></td>
+      <td>
+        <div class="q-text" style="font-weight: 600; line-height: 1.4; margin-bottom: 4px;">${q.desc}</div>
+        <span class="badge ${q.subject === 'it' ? 'it' : 'gst'}">${q.subject === 'it' ? 'Income Tax' : 'GST'}</span>
+      </td>
+      <td><div style="font-weight:500; color:var(--text2);">${q.chapter}</div></td>
+      <td class="hide-md"><span class="badge source">${q.source}</span></td>
+      <td style="text-align: center;"><span class="badge marks">${q.marks}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('emptyView').style.display = matchesCount === 0 ? 'block' : 'none';
+}
+
+function toggleStatus(qId, event) {
+  event.stopPropagation();
+  const cb = event.target;
+  const row = document.getElementById(`row-${qId}`);
+  
+  if (savedSolvedStatus[qId]) {
+    delete savedSolvedStatus[qId];
+    cb.classList.remove('checked');
+    if (row) row.classList.remove('done-row');
+    showToast('Question marked as pending 📝');
+  } else {
+    savedSolvedStatus[qId] = true;
+    cb.classList.add('checked');
+    if (row) row.classList.add('done-row');
+    showToast('Question solved successfully! 🎉');
+  }
+  
+  localStorage.setItem('ca_tax_qbank_solved', JSON.stringify(savedSolvedStatus));
+  updateHeaderStats();
+}
+
+function filterSubject(sub) {
+  activeSubject = sub;
+  document.querySelectorAll('.tabbar .tab').forEach(t => t.classList.remove('active'));
+  
+  if (sub === 'all') document.getElementById('tab-all').classList.add('active');
+  if (sub === 'it') document.getElementById('tab-it').classList.add('active');
+  if (sub === 'gst') document.getElementById('tab-gst').classList.add('active');
+  
+  performFilter();
+}
+
+function performFilter() {
+  renderTable();
+}
+
+function updateHeaderStats() {
+  const total = QUESTION_BANK.length;
+  const solved = Object.keys(savedSolvedStatus).length;
+  const pending = total - solved;
+  const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-solved').textContent = solved;
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('stat-pct').textContent = `${pct}%`;
+  document.getElementById('bar-fill').style.width = `${pct}%`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Run on boot
+window.onload = init;
+</script>
+</body>
+</html>
